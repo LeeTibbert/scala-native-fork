@@ -468,6 +468,7 @@ private[util] class ReverseOrderNavigableSetView[E](
 
   def tailSet(fromElement: E, inclusive: Boolean): java.util.NavigableSet[E] =
     new ReverseOrderNavigableSetView(underlying.headSet(fromElement, inclusive))
+
   override def spliterator(): Spliterator[E] =
     Spliterators.spliteratorVerbatimCharacteristics(this, viewCharacteristics)
 }
