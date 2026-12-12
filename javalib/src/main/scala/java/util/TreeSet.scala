@@ -52,8 +52,14 @@ class TreeSet[E] private (tree: RB.Tree[E, Any])(implicit
    * when TreeSet is eventually fixed.
    * Not the obvious underlying.descendingSet(); See Scala Native Issue #4321.
    */
-  override def reversed(): NavigableSet[E] =
-    new ReverseOrderNavigableSetView[E](this)
+  override def reversed(): NavigableSet[E] = {
+    val viewCharacteristics =
+      Spliterator.SIZED |
+        Spliterator.ORDERED |
+        Spliterator.DISTINCT
+
+    new ReverseOrderNavigableSetView[E](this, viewCharacteristics)
+  }
 
   def iterator(): Iterator[E] =
     RB.keysIterator(tree)
@@ -186,6 +192,16 @@ class TreeSet[E] private (tree: RB.Tree[E, Any])(implicit
 
   override def clone(): TreeSet[E] =
     new TreeSet(tree.treeCopy())(comp)
+
+  // Scala Native
+  override def spliterator(): Spliterator[E] =
+    Spliterators.spliteratorVerbatimCharacteristics(
+      this,
+      Spliterator.SIZED |
+        Spliterator.ORDERED |
+        Spliterator.SORTED |
+        Spliterator.DISTINCT
+    )
 }
 
 private[util] object TreeSet {
